@@ -1,0 +1,46 @@
+---
+import { readFileSync } from 'node:fs'
+import { parse } from '../../catalog.mjs'
+import { cached, refresh } from '../../readmes.mjs'
+import Readme from '../../Readme'
+import '../../styles/global.css'
+
+export function getStaticPaths() {
+  return parse(readFileSync('upstream.md', 'utf8')).map(plugin => ({
+    params: { slug: plugin.slug },
+    props: { plugin }
+  }))
+}
+const { plugin } = Astro.props
+const repo = plugin.owner + '/' + plugin.repo
+if (import.meta.env.DEV) await refresh(plugin)
+const doc = await cached(plugin)
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={plugin.description} />
+    <link rel="icon" href="/favicon.ico" />
+    <title>{plugin.id} — NeoLand</title>
+  </head>
+  <body>
+    <header class="flex items-center justify-between">
+      <a href="/"><img src="/neoland.svg" alt="NeoLand" width="128" height="27" /></a>
+      <a class="detail-link" href="/">All plugins</a>
+    </header>
+    <main>
+      <div class="summary">
+        <div class="flex items-center justify-between gap-4">
+          <h1><span class="owner">{plugin.owner}/</span>{plugin.name}</h1>
+          <a class="detail-link" href={plugin.url} target="_blank" rel="noreferrer">GitHub ↗</a>
+        </div>
+        <p>{plugin.description}</p>
+      </div>
+      <article class="markdown" aria-label="README">
+        {doc ? <Readme repo={repo} doc={doc} /> : <a href={plugin.url}>Read on GitHub ↗</a>}
+      </article>
+    </main>
+  </body>
+</html>

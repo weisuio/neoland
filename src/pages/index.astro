@@ -1,0 +1,24 @@
+---
+import { readFileSync } from 'node:fs'
+import { parse } from '../catalog.mjs'
+import Explorer from '../Explorer'
+import '../styles/global.css'
+
+const items = parse(readFileSync('upstream.md', 'utf8'))
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Search Neovim plugins and colorschemes from awesome-neovim." />
+    <link rel="icon" href="/favicon.ico" />
+    <title>NeoLand — Neovim plugins</title>
+  </head>
+  <body>
+    <Explorer items={items} client:load />
+    <footer>
+      <a href="https://github.com/rockerBOO/awesome-neovim">awesome-neovim ↗</a>
+    </footer>
+  </body>
+</html>

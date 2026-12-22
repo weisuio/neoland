@@ -13,8 +13,7 @@ type Plugin = {
 
 const views = ['Plugins', 'Colorschemes']
 
-export default function Explorer({ items }: { items: Plugin[] }) {
-  const [view, setView] = useState(0)
+export default function Explorer({ items, colorschemes }: { items: Plugin[]; colorschemes: boolean }) {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('')
   const [limit, setLimit] = useState(30)
@@ -23,7 +22,6 @@ export default function Explorer({ items }: { items: Plugin[] }) {
   useEffect(() => {
     const previous = history.state?.directory
     if (previous) {
-      setView(previous.view)
       setQuery(previous.query)
       setCategory(previous.category)
       setLimit(previous.limit)
@@ -45,26 +43,24 @@ export default function Explorer({ items }: { items: Plugin[] }) {
     return search
   }, [items])
 
-  const noun = view === 0 ? 'plugin' : 'colorscheme'
-  const scope = view === 0 ? items : items.filter(p => p.tags.includes('Colorscheme'))
-  const categories = [...new Set(scope.flatMap(p => p.tags))].sort()
+  const noun = colorschemes ? 'colorscheme' : 'plugin'
+  const categories = [...new Set(items.flatMap(p => p.tags))].sort()
   const results = useMemo(() => {
     if (!query.trim()) return items
     const byId = new Map(items.map(p => [p.id,p]))
     return index.search(query, {prefix:true, combineWith:'AND', boost:{name:5,owner:2}})
       .map(hit => byId.get(hit.id)!)
   }, [items, query, index])
-  const allowed = new Set(scope)
-  const visible = results.filter(p => allowed.has(p) && (!category || p.tags.includes(category)))
+  const visible = results.filter(p => !category || p.tags.includes(category))
 
   return <>
     <header className="flex items-center justify-between">
       <a href="/"><img src="/neoland.svg" alt="NeoLand" width="128" height="27" /></a>
       <nav className="flex">
-        {views.map((label,i) => <button key={label} aria-pressed={view===i}
-          onClick={() => {setView(i); setCategory(''); setQuery(''); setLimit(30)}}>
+        {views.map((label,i) => <a key={label} href={i ? '/color-schemes/' : '/'}
+          aria-current={colorschemes === (i === 1) ? 'page' : undefined}>
           {label}
-        </button>)}
+        </a>)}
       </nav>
     </header>
     <main>
@@ -90,7 +86,7 @@ export default function Explorer({ items }: { items: Plugin[] }) {
         {visible.slice(0,limit).map(p => <li key={p.id}>
           <div className="min-w-0">
             <a className="inline-flex items-center gap-2" href={'/plugin/'+p.slug+'/'} onClick={() => {
-              history.replaceState({...history.state, directory: {view,query,category,limit,y:window.scrollY}}, '')
+              history.replaceState({...history.state, directory: {query,category,limit,y:window.scrollY}}, '')
             }}>
               <span><span className="owner">{p.owner}/</span>{p.name}</span>
             </a>

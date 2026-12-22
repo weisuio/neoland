@@ -6,8 +6,8 @@ body > header, astro-island > header, footer, main > ul > li { border-bottom: 1p
 header { height: 86px; }
 nav { gap: 30px; }
 button, select { cursor: pointer; }
-button, .owner, footer, .tag, svg, small { color: #aaa; }
-button:hover, button[aria-pressed=true], a:hover svg, footer a:hover { color: white; }
+nav a, button, .owner, footer, .tag, svg, small { color: #aaa; }
+button:hover, nav a:hover, nav a[aria-current=page], a:hover svg, footer a:hover { color: white; }
 main { min-height: 72vh; }
 small { font: 14px ui-monospace, monospace; letter-spacing: normal; margin-left: 6px; }
 .filters { margin-bottom: 22px; }

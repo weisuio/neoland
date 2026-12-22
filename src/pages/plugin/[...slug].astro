@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { parse } from '../../catalog.mjs'
 import { cached, refresh } from '../../readmes.mjs'
+import Social from '../../Social.astro'
 import Readme from '../../Readme'
 import '../../styles/global.css'
 
@@ -23,6 +24,7 @@ const doc = await cached(plugin)
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={plugin.description} />
     <link rel="icon" href="/favicon.ico" />
+    <Social />
     <title>{plugin.id} — NeoLand</title>
   </head>
   <body>

@@ -1,0 +1,33 @@
+---
+import { readFileSync } from 'node:fs'
+import { parse } from './catalog.mjs'
+import Explorer from './Explorer'
+import './styles/global.css'
+
+import Social from './Social.astro'
+
+const { colorschemes = false } = Astro.props
+const title = colorschemes ? 'NeoLand - Color Schemes' : 'NeoLand — Neovim plugins'
+const description = colorschemes
+  ? 'The best Neovim plugin resources, the best Neovim color scheme resources'
+  : 'The best Neovim plugin resources'
+const catalog = parse(readFileSync('upstream.md', 'utf8'))
+const items = colorschemes ? catalog.filter(p => p.tags.includes('Colorscheme')) : catalog
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.ico" />
+    <title>{title}</title>
+    <Social />
+  </head>
+  <body>
+    <Explorer items={items} colorschemes={colorschemes} client:load />
+    <footer>
+      <a href="https://github.com/rockerBOO/awesome-neovim">awesome-neovim ↗</a>
+    </footer>
+  </body>
+</html>

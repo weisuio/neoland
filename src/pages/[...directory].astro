@@ -1,0 +1,13 @@
+---
+import { pages } from '../directory'
+import Directory from '../Directory.astro'
+
+export function getStaticPaths() {
+  return pages.filter(({path}) => path !== '/' && path !== '/color-schemes/')
+    .map(({path,tag,page}) => ({
+      params: {directory: decodeURIComponent(path.slice(1,-1))},
+      props: {tag,page}
+    }))
+}
+---
+<Directory {...Astro.props} />

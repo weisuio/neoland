@@ -1,11 +1,27 @@
 ---
 interface Props {
   title?: string
+  pageTitle?: string
+  pageDescription?: string
+  entity: Record<string,unknown>
   description?: string
 }
 const { title = 'NeoLand', description = 'Find the best Neovim resources on NeoLand.' } = Astro.props
+const canonical = new URL(Astro.url.pathname,Astro.site).href
+const site = { '@type':'WebSite', '@id':Astro.site!.href+'#website', name:'NeoLand', url:Astro.site!.href }
+const data = {
+  '@context':'https://schema.org',
+  '@type': Astro.props.entity['@type'] === 'ItemList' ? 'CollectionPage' : 'WebPage',
+  name: Astro.props.pageTitle ?? title,
+  description: Astro.props.pageDescription ?? description,
+  url: canonical, isPartOf: site, mainEntity: Astro.props.entity
+}
 const image = 'https://i.imgur.com/sUMHQ5M.png'
 ---
+<link rel="canonical" href={canonical} />
+<meta property="og:url" content={canonical} />
+<meta property="og:site_name" content="NeoLand" />
+<script type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
 <meta property="og:type" content="website" />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />

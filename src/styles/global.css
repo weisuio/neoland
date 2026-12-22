@@ -21,13 +21,15 @@ select { appearance: none; width: 188px; padding: 0 36px 0 15px; background: tra
 kbd { color: #aaa; border: 1px solid #333; border-radius: 4px; font-size: 12px; padding: 1px 7px; }
 svg { flex-shrink: 0; }
 main > ul > li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 26px; padding: 23px 0; overflow-wrap: anywhere; }
-main > ul > li a { font: 600 16px/1.5 ui-monospace, Menlo, monospace; max-width: 100%; }
+main > ul > li div > a { font: 600 16px/1.5 ui-monospace, Menlo, monospace; max-width: 100%; }
 .owner { font-weight: 400; }
 main > ul > li a:hover { text-decoration: underline; text-underline-offset: 4px; }
 main > ul > li p { color: #ccc; line-height: 1.55; margin-top: 6px; }
 .tag, footer { font-size: 13px; }
 .tag { max-width: 145px; text-align: right; }
-.more { display: block; margin: 32px auto; padding: 0 24px; }
+.paging { display: flex; align-items: center; justify-content: center; gap: 20px; color: #aaa; }
+.paging a:hover, .tag:hover { color: white; }
+.more { display: inline-flex; align-items: center; margin: 32px 0; padding: 0 24px; }
 footer { margin-top: 42px; padding: 26px 0; border-top: 1px solid #242424; }
 @media(max-width: 640px) {
   header { height: 70px; }

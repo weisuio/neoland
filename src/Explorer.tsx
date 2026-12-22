@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { Search, ChevronDown } from 'lucide-react'
+import { categoryPath, pagePath, pageSize } from './paths'
 import MiniSearch from 'minisearch'
 
 type Plugin = {
@@ -13,20 +14,23 @@ type Plugin = {
 
 const views = ['Plugins', 'Colorschemes']
 
-export default function Explorer({ items, colorschemes }: { items: Plugin[]; colorschemes: boolean }) {
+type Props = { items: Plugin[]; tag: string; page: number; categories: string[] }
+export default function Explorer({ items, tag, page, categories }: Props) {
+  const colorschemes = tag === 'Colorscheme'
+  const noun = colorschemes ? 'colorscheme' : 'plugin'
+  const base = categoryPath(tag)
   const [query, setQuery] = useState('')
-  const [category, setCategory] = useState('')
-  const [limit, setLimit] = useState(30)
+  const [limit, setLimit] = useState(pageSize)
   const input = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     const previous = history.state?.directory
     if (previous) {
       setQuery(previous.query)
-      setCategory(previous.category)
       setLimit(previous.limit)
       requestAnimationFrame(() => window.scrollTo(0, previous.y))
     }
+    else setQuery(new URLSearchParams(location.search).get('q') ?? '')
     function focusSearch(e: KeyboardEvent) {
       if (e.key === '/' && document.activeElement === document.body) {
         e.preventDefault()
@@ -40,18 +44,21 @@ export default function Explorer({ items, colorschemes }: { items: Plugin[]; col
   const index = useMemo(() => {
     const search = new MiniSearch({fields: ['name','owner','description','tags']})
     search.addAll(items.map(p => ({...p, tags: p.tags.join(' ')})))
-    return search
-  }, [items])
-
-  const noun = colorschemes ? 'colorscheme' : 'plugin'
-  const categories = [...new Set(items.flatMap(p => p.tags))].sort()
-  const results = useMemo(() => {
-    if (!query.trim()) return items
     const byId = new Map(items.map(p => [p.id,p]))
-    return index.search(query, {prefix:true, combineWith:'AND', boost:{name:5,owner:2}})
-      .map(hit => byId.get(hit.id)!)
+    return {search,byId}
+  }, [items])
+  const visible = useMemo(() => {
+    if (!query.trim()) return items
+    return index.search.search(query, {prefix:true, combineWith:'AND', boost:{name:5,owner:2}})
+      .map(hit => index.byId.get(hit.id)!)
   }, [items, query, index])
-  const visible = results.filter(p => !category || p.tags.includes(category))
+  const start = query.trim() ? 0 : (page-1)*pageSize
+  const end = start+limit
+  function changeCategory(next: string) {
+    const url = new URL(categoryPath(next), location.origin)
+    if (query.trim()) url.searchParams.set('q',query)
+    location.assign(url.href)
+  }
 
   return <>
     <header className="flex items-center justify-between">
@@ -68,11 +75,11 @@ export default function Explorer({ items, colorschemes }: { items: Plugin[]; col
         <label className="flex items-center gap-3 flex-1 min-w-0">
           <Search size={18} />
           <input ref={input} type="search" aria-label={`Search ${noun}s`} placeholder={`Search ${noun}s…`} value={query}
-            onChange={e => {setQuery(e.target.value);setLimit(30)}} />
+            onChange={e => {setQuery(e.target.value);setLimit(pageSize)}} />
           {!query && <kbd>/</kbd>}
         </label>
         {categories.length>1 && <label className="relative flex items-center">
-          <select aria-label="Category" value={category} onChange={e => {setCategory(e.target.value);setLimit(30)}}>
+          <select aria-label="Category" value={tag} onChange={e => changeCategory(e.target.value)}>
             <option value="">All categories</option>
             {categories.map(c => <option key={c}>{c}</option>)}
           </select>
@@ -83,20 +90,30 @@ export default function Explorer({ items, colorschemes }: { items: Plugin[]; col
         {visible.length.toLocaleString('en-US')} {noun}{visible.length === 1 ? '' : 's'}
       </small>
       <ul>
-        {visible.slice(0,limit).map(p => <li key={p.id}>
+        {visible.slice(start,end).map(p => <li key={p.id}>
           <div className="min-w-0">
             <a className="inline-flex items-center gap-2" href={'/plugin/'+p.slug+'/'} onClick={() => {
-              history.replaceState({...history.state, directory: {query,category,limit,y:window.scrollY}}, '')
+              history.replaceState({...history.state, directory: {query,limit,y:window.scrollY}}, '')
             }}>
               <span><span className="owner">{p.owner}/</span>{p.name}</span>
             </a>
             <p>{p.description}</p>
           </div>
-          <span className="tag">{p.tags.at(-1)}</span>
+          <a className="tag" href={categoryPath(p.tags.at(-1)!)}>{p.tags.at(-1)}</a>
         </li>)}
       </ul>
       {!visible.length && <p className="py-12 text-center">No matching {noun}s.</p>}
-      {visible.length>limit && <button className="more" onClick={() => setLimit(limit+30)}>Show more</button>}
+      <div className="paging">
+        {!query.trim() && page>1 && <a rel="prev" href={pagePath(base,page-1)}>Previous page</a>}
+        {visible.length>end && (query.trim()
+          ? <button className="more" onClick={() => setLimit(limit+pageSize)}>Show more</button>
+          : <a className="more" rel="next" href={pagePath(base,page+limit/pageSize)}
+              onClick={e => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+                e.preventDefault()
+                setLimit(limit+pageSize)
+              }}>Show more</a>)}
+      </div>
     </main>
   </>
 }

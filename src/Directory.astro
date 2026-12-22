@@ -1,18 +1,24 @@
 ---
-import { readFileSync } from 'node:fs'
-import { parse } from './catalog.mjs'
+import { groups, categories } from './directory'
+import { categoryPath, pageSize } from './paths'
 import Explorer from './Explorer'
+import Social from './Social.astro'
 import './styles/global.css'
 
-import Social from './Social.astro'
-
-const { colorschemes = false } = Astro.props
-const title = colorschemes ? 'NeoLand - Color Schemes' : 'NeoLand — Neovim plugins'
-const description = colorschemes
+interface Props { tag?: string; page?: number }
+const { tag = '', page = 1 } = Astro.props
+const items = groups.get(tag)!
+const colorschemes = tag === 'Colorscheme'
+const suffix = page > 1 ? ' — Page '+page : ''
+const title = (colorschemes ? 'NeoLand - Color Schemes' : tag ? 'NeoLand - '+tag : 'NeoLand — Neovim plugins') + suffix
+const description = (colorschemes
   ? 'The best Neovim plugin resources, the best Neovim color scheme resources'
-  : 'The best Neovim plugin resources'
-const catalog = parse(readFileSync('upstream.md', 'utf8'))
-const items = colorschemes ? catalog.filter(p => p.tags.includes('Colorscheme')) : catalog
+  : 'The best Neovim plugin resources' + (tag ? ' for '+tag : '')) + suffix
+const start = (page-1)*pageSize
+const listing = items.slice(start,start+pageSize).map((item,i) => ({
+  '@type':'ListItem', position:start+i+1, name:item.id,
+  url:new URL('/plugin/'+item.slug+'/',Astro.site).href
+}))
 ---
 <!doctype html>
 <html lang="en">
@@ -22,11 +28,18 @@ const items = colorschemes ? catalog.filter(p => p.tags.includes('Colorscheme'))
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.ico" />
     <title>{title}</title>
-    <Social />
+    <Social title={tag || page > 1 ? title : undefined} pageTitle={title} pageDescription={description}
+      entity={{'@type':'ItemList', itemListElement:listing}} />
   </head>
   <body>
-    <Explorer items={items} colorschemes={colorschemes} client:load />
+    <Explorer items={items} tag={tag} page={page} categories={categories} client:load />
     <footer>
+      <details>
+        <summary class="cursor-pointer">Categories</summary>
+        <div class="flex flex-wrap gap-x-5 gap-y-2 py-4">
+          {categories.map(name => <a href={categoryPath(name)}>{name}</a>)}
+        </div>
+      </details>
       <a href="https://github.com/rockerBOO/awesome-neovim">awesome-neovim ↗</a>
     </footer>
   </body>

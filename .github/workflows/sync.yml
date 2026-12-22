@@ -32,6 +32,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - run: pnpm astro build
+      - run: node scripts/check-seo.mjs
       - name: Deploy NeoLand to Cloudflare Workers
         if: github.ref == 'refs/heads/main'
         uses: cloudflare/wrangler-action@v4

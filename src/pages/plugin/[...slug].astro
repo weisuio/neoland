@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { parse } from '../../catalog.mjs'
 import { cached, refresh } from '../../readmes.mjs'
+import Footer from '../../Footer.astro'
 import Social from '../../Social.astro'
 import Readme from '../../Readme'
 import '../../styles/global.css'
@@ -49,5 +50,6 @@ const doc = await cached(plugin)
         {doc ? <Readme repo={repo} doc={doc} /> : <a href={plugin.url}>Read on GitHub ↗</a>}
       </article>
     </main>
+    <Footer />
   </body>
 </html>

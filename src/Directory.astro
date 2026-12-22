@@ -2,6 +2,7 @@
 import { groups, categories } from './directory'
 import { categoryPath, pageSize } from './paths'
 import Explorer from './Explorer'
+import Footer from './Footer.astro'
 import Social from './Social.astro'
 import './styles/global.css'
 
@@ -33,13 +34,13 @@ const listing = items.slice(start,start+pageSize).map((item,i) => ({
   </head>
   <body>
     <Explorer items={items} tag={tag} page={page} categories={categories} client:load />
-    <footer>
+    <Footer>
       <details>
         <summary class="cursor-pointer">Categories</summary>
         <div class="flex flex-wrap gap-x-5 gap-y-2 py-4">
           {categories.map(name => <a href={categoryPath(name)}>{name}</a>)}
         </div>
       </details>
-    </footer>
+    </Footer>
   </body>
 </html>

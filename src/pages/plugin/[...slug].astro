@@ -13,6 +13,8 @@ export function getStaticPaths() {
   }))
 }
 const { plugin } = Astro.props
+const title = plugin.id + ' — NeoLand'
+const description = plugin.id + ' on NeoLand — ' + plugin.description
 const repo = plugin.owner + '/' + plugin.repo
 if (import.meta.env.DEV) await refresh(plugin)
 const doc = await cached(plugin)
@@ -22,10 +24,10 @@ const doc = await cached(plugin)
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={plugin.description} />
+    <meta name="description" content={description} />
     <link rel="icon" href="/favicon.ico" />
-    <Social />
-    <title>{plugin.id} — NeoLand</title>
+    <Social title={title} description={description} />
+    <title>{title}</title>
   </head>
   <body>
     <header class="flex items-center justify-between">
